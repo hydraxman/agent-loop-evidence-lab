@@ -4,6 +4,26 @@
 
 对应博客观点：**Agent Loop 是控制流；可靠性来自 Evidence Loop。任务完成不能靠 Agent 自称，必须靠可审计证据。**
 
+## 真实 LLM 支持（GitHub Copilot）
+
+默认走 `MockLLM`（确定性、无需联网，CI 友好）。
+切换到真实模型走 GitHub Copilot 订阅的 OpenAI 兼容接口：
+
+```bash
+# 1) 一次性 device flow 授权（拿 Copilot-scoped token）
+export COPILOT_CLIENT_ID=Ov23li8tweQw6odWQebz   # 公开的 VS Code Copilot Client ID
+python -m agent_loop_lab.copilot_client login   # 浏览器走 device flow，token 落地 ~/.config/agent_loop_lab/auth.json
+
+# 2) 切到 copilot 后端跑任意 loop
+export AGENT_LOOP_LLM=copilot
+python -m agent_loop_lab.cli 03 "compute 21 * 19" --html
+```
+
+设计原则：**工具仍是确定的**。LLM 只负责"思考点"
+（选工具、写 plan / hypothesis / reflection），
+所有动作和验证仍走 deterministic 工具 —— 这是 Evidence Loop 的核心。
+`AGENT_LOOP_LLM=mock` 是兜底，离线/CI 可跑。
+
 ## 快速开始
 
 ```bash
